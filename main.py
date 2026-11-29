@@ -12,7 +12,7 @@ dy = 1.0
 ## Dados assumidos
 rho = 1.0
 #cp = 1.0
-u = 1.0
+u = 30.0
 
 ## Inputs pessoais para o problema
 dt = 0.1
@@ -164,5 +164,5 @@ for n in range(N_steps): ## Varrer para todos os instantes de tempo
     else:
         print(f"Limite de iterações atingido, resíduo = {RESIDUAL: .3}")
     phi_values_old = phi_values.copy()
-#np.savetxt(f"resultados/hist_{metodo}.txt", hist_res)
+np.savetxt(f"resultados/phi_{interpol}_u{u}.txt", np.column_stack((x_values, phi_values)))
 a=1 ## Apenas uma linha para permitir o debug
