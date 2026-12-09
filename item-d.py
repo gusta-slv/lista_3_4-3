@@ -2,7 +2,7 @@ import numpy as np
 
 ## Dados do problema
 gama = 1.0
-N_x = 10
+N_x = 50
 N_y = 1
 
 L_x = 1.0
@@ -12,11 +12,11 @@ dy = 1.0
 ## Dados assumidos
 rho = 1.0
 #cp = 1.0
-u = 50.0
+u = 10.0
 
 ## Inputs pessoais para o problema
 dt = 0.1
-interpol = "expo" #cds, uds, expo, 
+interpol = "wuds" #cds, uds, expo, 
 
 TOL = 1.0e-6
 max_iter = 1000
@@ -25,6 +25,10 @@ Pe = rho * u * dx/gama
 alfa_e = alfa_w = (Pe**2)/(10 + 2*(Pe**2))
 beta_e = beta_w = (1 + 0.005*(Pe**2)) / (1 + 0.05*(Pe**2))
 
+# Definindo Pe na condição de contorno, pois está em dx/2
+Pe_cc = Pe/2
+alfa_cc = (Pe_cc**2)/(10 + 2*(Pe_cc**2))
+beta_cc = (1 + 0.005*(Pe_cc**2)) / (1 + 0.05*(Pe_cc**2))
 
 L_y = N_y*dy
 
@@ -92,8 +96,8 @@ for n in range(N_steps): ## Varrer para todos os instantes de tempo
                         A_e = rho * u / ((np.exp(Pe))-1)
                         A_CC = rho * u * ((np.exp(Pe/2))/((np.exp(Pe/2))-1))
                     if interpol =="wuds":
-                        A_e = -rho * u * (1/2 - alfa_e) + (beta_e * gama / dx)
-                        A_CC = rho * u + (2 * beta_cc * gama / dx)
+                        A_e = -rho * u * (0.5 - alfa_e) + (beta_e * gama / dx)
+                        A_CC = rho * u * (0.5 + alfa_cc) + (2 * beta_cc * gama / dx)
                     #A_n = gama * dx/dy
                     #A_s = gama * dx/dy
                     A_n = A_s = 0.0
@@ -118,8 +122,8 @@ for n in range(N_steps): ## Varrer para todos os instantes de tempo
                         A_w =  rho * u * ((np.exp(Pe))/((np.exp(Pe))-1))
                         A_CC = rho * u / ((np.exp(Pe/2))-1)
                     if interpol =="wuds":
-                        A_w = rho * u * (1/2 + alfa_w) + (beta_w * gama / dx)
-                        A_CC = - rho * u + (2 * beta_w * gama / dx)
+                        A_w = rho * u * (0.5 + alfa_w) + (beta_w * gama / dx)
+                        A_CC = - rho * u * (0.5 - alfa_cc) + (2 * beta_cc * gama / dx)
                     #A_n = gama * dx/dy
                     #A_s = gama * dx/dy
                     A_n = A_s = 0.0
@@ -144,8 +148,8 @@ for n in range(N_steps): ## Varrer para todos os instantes de tempo
                         A_e = rho * u / ((np.exp(Pe))-1)           
                         A_w =  rho * u * ((np.exp(Pe))/((np.exp(Pe))-1))
                     if interpol =="wuds":
-                        A_e = -rho * u * (1/2 - alfa_e) + (beta_e * gama/dx)
-                        A_w = rho * u * (1/2 + alfa_w) + (beta_w * gama/dx)                                                        
+                        A_e = -rho * u * (0.5 - alfa_e) + (beta_e * gama/dx)
+                        A_w = rho * u * (0.5 + alfa_w) + (beta_w * gama/dx)                                                        
                     #A_n = gama * dx/dy
                     #A_s = gama * dx/dy
                     A_n = A_s = 0.0
@@ -203,10 +207,11 @@ for n in range(N_steps): ## Varrer para todos os instantes de tempo
     else:
         print(f"Limite de iterações atingido, resíduo = {RESIDUAL: .3}")
     phi_values_old = phi_values.copy()
-np.savetxt(f"resultados/phi_{interpol}_u{u}.txt", np.column_stack((x_values, phi_values)))
+np.savetxt(f"resultados/phi_{interpol}_u{u}_N_{N_x}.txt", np.column_stack((x_values, phi_values)))
 a=1 ## Apenas uma linha para permitir o debug
 
 #Para comparar com o analitico
 Pe_L = rho * u * L_x /gama
-phi_ex = (np.exp(Pe_L * (x_values/L_x -1)) - np.exp(-Pe_L)) / (1 - np.exp(-Pe_L))
-np.savetxt(f"resultados/exata_u{u}.txt", np.column_stack((x_values, phi_ex)))
+x_ex = np.linspace(0.0, L_x, 500)
+phi_ex = (np.exp(Pe_L * (x_ex/L_x -1)) - np.exp(-Pe_L)) / (1 - np.exp(-Pe_L))
+np.savetxt(f"resultados/exata_u{u}.txt", np.column_stack((x_ex, phi_ex)))

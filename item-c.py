@@ -2,7 +2,7 @@ import numpy as np
 
 ## Dados do problema
 gama = 1.0
-N_x = 10
+N_x = 50
 N_y = 1
 
 L_x = 1.0
@@ -12,7 +12,7 @@ dy = 1.0
 ## Dados assumidos
 rho = 1.0
 #cp = 1.0
-u = 50.0
+u = 10.0
 
 ## Inputs pessoais para o problema
 dt = 0.1
@@ -192,10 +192,11 @@ for n in range(N_steps): ## Varrer para todos os instantes de tempo
     else:
         print(f"Limite de iterações atingido, resíduo = {RESIDUAL: .3}")
     phi_values_old = phi_values.copy()
-np.savetxt(f"resultados/phi_{interpol}_u{u}.txt", np.column_stack((x_values, phi_values)))
+np.savetxt(f"resultados/phi_{interpol}_u{u}_N_{N_x}.txt", np.column_stack((x_values, phi_values)))
 a=1 ## Apenas uma linha para permitir o debug
 
 #Para comparar com o analitico
 Pe_L = rho * u * L_x /gama
-phi_ex = (np.exp(Pe_L * (x_values/L_x -1)) - np.exp(-Pe_L)) / (1 - np.exp(-Pe_L))
-np.savetxt(f"resultados/exata_u{u}.txt", np.column_stack((x_values, phi_ex)))
+x_ex = np.linspace(0.0, L_x, 500)
+phi_ex = (np.exp(Pe_L * (x_ex/L_x -1)) - np.exp(-Pe_L)) / (1 - np.exp(-Pe_L))
+np.savetxt(f"resultados/exata_u{u}.txt", np.column_stack((x_ex, phi_ex)))
